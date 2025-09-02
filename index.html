@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Flashcards</title>
+    <meta name="theme-color" content="#007AFF">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Flashcards">
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgdmlld0JveD0iMCAwIDE4MCAxODAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxODAiIGhlaWdodD0iMTgwIiByeD0iNDAiIGZpbGw9IiMwMDdBRkYiLz4KPHN2ZyB4PSI0MCIgeT0iNDAiIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9IndoaXRlIj4KPHA+8J+SizwvcD4KPC9zdmc+Cjwvc3ZnPgo=">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .app {
+            max-width: 400px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            padding: 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .categories {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .category-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .category-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            border-color: #007AFF;
+        }
+
+        .category-card .icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .category-card .name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .category-card .count {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .flashcard-screen {
+            display: none;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .flashcard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            color: white;
+        }
+
+        .back-button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        .flashcard-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .progress-container {
+            padding: 0 20px 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: white;
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: white;
+            font-size: 14px;
+        }
+
+        .card-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            min-height: 400px;
+        }
+
+        .flashcard {
+            width: 300px;
+            height: 300px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.6s ease;
+            transform-style: preserve-3d;
+            position: relative;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            border-radius: 20px;
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            background: #f0f8ff;
+        }
+
+        .card-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .card-text {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.3;
+        }
+
+        .card-back .card-text {
+            color: #2c5aa0;
+        }
+
+        .tap-hint {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .controls {
+            padding: 20px;
+            display: flex;
+            justify-content: space-around;
+            gap: 15px;
+        }
+
+        .control-btn {
+            background: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            min-width: 80px;
+        }
+
+        .control-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+
+        .control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .control-btn.primary {
+            background: #007AFF;
+            color: white;
+        }
+
+        /* Touch gestures */
+        .flashcard.swiping {
+            transition: transform 0.1s ease;
+        }
+
+        /* Admin Panel Styles */
+        .admin-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #007AFF;
+            color: white;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            z-index: 1000;
+        }
+
+        .admin-panel {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1001;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .admin-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .admin-form {
+            margin-bottom: 20px;
+        }
+
+        .admin-form input, .admin-form select {
+            width: 100%;
+            padding: 12px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .admin-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .admin-buttons button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .save-btn {
+            background: #007AFF;
+            color: white;
+        }
+
+        .cancel-btn {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        @media (max-width: 480px) {
+            .app {
+                max-width: 100%;
+            }
+
+            .flashcard {
+                width: 280px;
+                height: 280px;
+            }
+
+            .categories {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Main Screen -->
+        <div id="mainScreen">
+            <div class="header">
+                <h1>Language Flashcards</h1>
+            </div>
+            
+            <div class="categories" id="categories">
+                <!-- Categories will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Flashcard Screen -->
+        <div id="flashcardScreen" class="flashcard-screen">
+            <div class="flashcard-header">
+                <button class="back-button" onclick="showMainScreen()">← Back</button>
+                <div class="flashcard-title" id="categoryTitle"></div>
+                <div></div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText"></div>
+            </div>
+
+            <div class="card-container">
+                <div class="flashcard" id="flashcard" onclick="flipCard()">
+                    <div class="card-face">
+                        <div class="card-label">Word/Phrase</div>
+                        <div class="card-text" id="frontText"></div>
+                        <div class="tap-hint">Tap to flip</div>
+                    </div>
+                    <div class="card-face card-back">
+                        <div class="card-label">Translation</div>
+                        <div class="card-text" id="backText"></div>
+                        <div class="tap-hint">Tap to flip</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="control-btn" onclick="previousCard()" id="prevBtn">Previous</button>
+                <button class="control-btn primary" onclick="flipCard()">Flip</button>
+                <button class="control-btn" onclick="nextCard()" id="nextBtn">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Button -->
+    <button class="admin-button" onclick="showAdmin()" title="Add New Cards">+</button>
+
+    <!-- Admin Panel -->
+    <div class="admin-panel" id="adminPanel">
+        <div class="admin-content">
+            <h2>Add New Flashcard</h2>
+            <div class="admin-form">
+                <select id="categorySelect">
+                    <option value="">Select existing category...</option>
+                </select>
+                <input type="text" id="newCategoryName" placeholder="Or create new category name">
+                <input type="text" id="newCategoryIcon" placeholder="Category emoji (e.g., 🏠)" maxlength="2">
+                <input type="text" id="frontWord" placeholder="Front (English word/phrase)">
+                <input type="text" id="backWord" placeholder="Back (Translation)">
+            </div>
+            <div class="admin-buttons">
+                <button class="save-btn" onclick="addNewCard()">Add Card</button>
+                <button class="cancel-btn" onclick="hideAdmin()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Flashcard Data
+        let flashcardData = [
+            {
+                id: 1,
+                name: "Basic Greetings",
+                icon: "👋",
+                flashcards: [
+                    { front: "Hello", back: "Hola" },
+                    { front: "Good morning", back: "Buenos días" },
+                    { front: "Good afternoon", back: "Buenas tardes" },
+                    { front: "Good evening", back: "Buenas noches" },
+                    { front: "Goodbye", back: "Adiós" },
+                    { front: "See you later", back: "Hasta luego" },
+                    { front: "Please", back: "Por favor" },
+                    { front: "Thank you", back: "Gracias" },
+                    { front: "You're welcome", back: "De nada" },
+                    { front: "Excuse me", back: "Perdón" }
+                ]
+            },
+            {
+                id: 2,
+                name: "Numbers",
+                icon: "🔢",
+                flashcards: [
+                    { front: "One", back: "Uno" },
+                    { front: "Two", back: "Dos" },
+                    { front: "Three", back: "Tres" },
+                    { front: "Four", back: "Cuatro" },
+                    { front: "Five", back: "Cinco" },
+                    { front: "Six", back: "Seis" },
+                    { front: "Seven", back: "Siete" },
+                    { front: "Eight", back: "Ocho" },
+                    { front: "Nine", back: "Nueve" },
+                    { front: "Ten", back: "Diez" }
+                ]
+            },
+            {
+                id: 3,
+                name: "Colors",
+                icon: "🎨",
+                flashcards: [
+                    { front: "Red", back: "Rojo" },
+                    { front: "Blue", back: "Azul" },
+                    { front: "Green", back: "Verde" },
+                    { front: "Yellow", back: "Amarillo" },
+                    { front: "Orange", back: "Naranja" },
+                    { front: "Purple", back: "Morado" },
+                    { front: "Pink", back: "Rosa" },
+                    { front: "Brown", back: "Marrón" },
+                    { front: "Black", back: "Negro" },
+                    { front: "White", back: "Blanco" }
+                ]
+            },
+            {
+                id: 4,
+                name: "Family",
+                icon: "👨‍👩‍👧‍👦",
+                flashcards: [
+                    { front: "Father", back: "Padre" },
+                    { front: "Mother", back: "Madre" },
+                    { front: "Son", back: "Hijo" },
+                    { front: "Daughter", back: "Hija" },
+                    { front: "Brother", back: "Hermano" },
+                    { front: "Sister", back: "Hermana" },
+                    { front: "Grandfather", back: "Abuelo" },
+                    { front: "Grandmother", back: "Abuela" },
+                    { front: "Uncle", back: "Tío" },
+                    { front: "Aunt", back: "Tía" }
+                ]
+            },
+            {
+                id: 5,
+                name: "Food",
+                icon: "🍎",
+                flashcards: [
+                    { front: "Apple", back: "Manzana" },
+                    { front: "Banana", back: "Plátano" },
+                    { front: "Bread", back: "Pan" },
+                    { front: "Water", back: "Agua" },
+                    { front: "Coffee", back: "Café" },
+                    { front: "Tea", back: "Té" },
+                    { front: "Chicken", back: "Pollo" },
+                    { front: "Fish", back: "Pescado" },
+                    { front: "Rice", back: "Arroz" },
+                    { front: "Cheese", back: "Queso" }
+                ]
+            },
+            {
+                id: 6,
+                name: "Common Verbs",
+                icon: "⚡",
+                flashcards: [
+                    { front: "To be", back: "Ser/Estar" },
+                    { front: "To have", back: "Tener" },
+                    { front: "To do/make", back: "Hacer" },
+                    { front: "To go", back: "Ir" },
+                    { front: "To come", back: "Venir" },
+                    { front: "To see", back: "Ver" },
+                    { front: "To speak", back: "Hablar" },
+                    { front: "To eat", back: "Comer" },
+                    { front: "To drink", back: "Beber" },
+                    { front: "To sleep", back: "Dormir" }
+                ]
+            }
+        ];
+
+        // Global variables
+        let currentCategory = null;
+        let currentCardIndex = 0;
+        let isFlipped = false;
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            renderCategories();
+        });
+
+        // Load data from localStorage if available
+        function loadData() {
+            const savedData = localStorage.getItem('flashcardData');
+            if (savedData) {
+                flashcardData = JSON.parse(savedData);
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('flashcardData', JSON.stringify(flashcardData));
+        }
+
+        // Render categories on main screen
+        function renderCategories() {
+            const container = document.getElementById('categories');
+            container.innerHTML = '';
+            
+            flashcardData.forEach(category => {
+                const card = document.createElement('div');
+                card.className = 'category-card';
+                card.onclick = () => openCategory(category);
+                card.innerHTML = `
+                    <div class="icon">${category.icon}</div>
+                    <div class="name">${category.name}</div>
+                    <div class="count">${category.flashcards.length} cards</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Open a category
+        function openCategory(category) {
+            currentCategory = category;
+            currentCardIndex = 0;
+            isFlipped = false;
+            
+            document.getElementById('mainScreen').style.display = 'none';
+            document.getElementById('flashcardScreen').style.display = 'block';
+            document.getElementById('categoryTitle').textContent = category.name;
+            
+            showCard();
+        }
+
+        // Show main screen
+        function showMainScreen() {
+            document.getElementById('mainScreen').style.display = 'block';
+            document.getElementById('flashcardScreen').style.display = 'none';
+            currentCategory = null;
+        }
+
+        // Show current card
+        function showCard() {
+            if (!currentCategory || !currentCategory.flashcards.length) return;
+            
+            const card = currentCategory.flashcards[currentCardIndex];
+            document.getElementById('frontText').textContent = card.front;
+            document.getElementById('backText').textContent = card.back;
+            
+            // Reset flip state
+            isFlipped = false;
+            document.getElementById('flashcard').classList.remove('flipped');
+            
+            // Update progress
+            const progress = ((currentCardIndex + 1) / currentCategory.flashcards.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = 
+                `${currentCardIndex + 1} of ${currentCategory.flashcards.length}`;
+            
+            // Update button states
+            document.getElementById('prevBtn').disabled = currentCardIndex === 0;
+            document.getElementById('nextBtn').disabled = currentCardIndex === currentCategory.flashcards.length - 1;
+        }
+
+        // Flip card
+        function flipCard() {
+            isFlipped = !isFlipped;
+            const card = document.getElementById('flashcard');
+            if (isFlipped) {
+                card.classList.add('flipped');
+            } else {
+                card.classList.remove('flipped');
+            }
+        }
+
+        // Next card
+        function nextCard() {
+            if (currentCardIndex < currentCategory.flashcards.length - 1) {
+                currentCardIndex++;
+                showCard();
+            }
+        }
+
+        // Previous card
+        function previousCard() {
+            if (currentCardIndex > 0) {
+                currentCardIndex--;
+                showCard();
+            }
+        }
+
+        // Touch gesture handling
+        let startX = 0;
+        let startY = 0;
+        let deltaX = 0;
+
+        document.getElementById('flashcard').addEventListener('touchstart', function(e) {
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+        });
+
+        document.getElementById('flashcard').addEventListener('touchmove', function(e) {
+            if (!startX || !startY) return;
+            
+            deltaX = e.touches[0].clientX - startX;
+            const deltaY = e.touches[0].clientY - startY;
+            
+            // Only handle horizontal swipes
+            if (Math.abs(deltaX) > Math.abs(deltaY)) {
+                e.preventDefault();
+                this.classList.add('swiping');
+                this.style.transform = `translateX(${deltaX}px) rotateY(${isFlipped ? 180 : 0}deg)`;
+            }
+        });
+
+        document.getElementById('flashcard').addEventListener('touchend', function(e) {
+            if (Math.abs(deltaX) > 100) {
+                if (deltaX > 0) {
+                    previousCard();
+                } else {
+                    nextCard();
+                }
+            }
+            
+            // Reset card position
+            this.classList.remove('swiping');
+            this.style.transform = `translateX(0) rotateY(${isFlipped ? 180 : 0}deg)`;
+            
+            startX = 0;
+            startY = 0;
+            deltaX = 0;
+        });
+
+        // Admin functions
+        function showAdmin() {
+            const categorySelect = document.getElementById('categorySelect');
+            categorySelect.innerHTML = '<option value="">Select existing category...</option>';
+            
+            flashcardData.forEach(category => {
+                const option = document.createElement('option');
+                option.value = category.id;
+                option.textContent = category.name;
+                categorySelect.appendChild(option);
+            });
+            
+            document.getElementById('adminPanel').style.display = 'flex';
+        }
+
+        function hideAdmin() {
+            document.getElementById('adminPanel').style.display = 'none';
+            // Clear form
+            document.getElementById('categorySelect').value = '';
+            document.getElementById('newCategoryName').value = '';
+            document.getElementById('newCategoryIcon').value = '';
+            document.getElementById('frontWord').value = '';
+            document.getElementById('backWord').value = '';
+        }
+
+        function addNewCard() {
+            const categoryId = document.getElementById('categorySelect').value;
+            const newCategoryName = document.getElementById('newCategoryName').value.trim();
+            const newCategoryIcon = document.getElementById('newCategoryIcon').value.trim();
+            const frontWord = document.getElementById('frontWord').value.trim();
+            const backWord = document.getElementById('backWord').value.trim();
+            
+            if (!frontWord || !backWord) {
+                alert('Please fill in both front and back of the card');
+                return;
+            }
+            
+            const newCard = { front: frontWord, back: backWord };
+            
+            if (categoryId) {
+                // Add to existing category
+                const category = flashcardData.find(c => c.id == categoryId);
+                if (category) {
+                    category.flashcards.push(newCard);
+                }
+            } else if (newCategoryName) {
+                // Create new category
+                const newCategory = {
+                    id: Math.max(...flashcardData.map(c => c.id)) + 1,
+                    name: newCategoryName,
+                    icon: newCategoryIcon || '📚',
+                    flashcards: [newCard]
+                };
+                flashcardData.push(newCategory);
+            } else {
+                alert('Please select a category or create a new one');
+                return;
+            }
+            
+            saveData();
+            renderCategories();
+            hideAdmin();
+            alert('Card added successfully!');
+        }
+    </script>
+</body>
+</html>
